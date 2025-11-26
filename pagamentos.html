@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Cadastro de Pagamentos</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">Transporte Escolar</a>
+    </div>
+</nav>
+
+<main class="container mb-5">
+    <a href="index.html" class="mb-3 d-inline-block">&larr; Voltar</a>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h1 class="h4 mb-4">Cadastro de Pagamentos</h1>
+
+            <h2 class="h5 mb-3">Formulário (interface)</h2>
+
+            <form id="form-pagamento" class="row g-3">
+                <div class="col-md-4">
+                    <label for="pag-id-aluno" class="form-label">ID Aluno</label>
+                    <input type="number" id="pag-id-aluno" class="form-control" required />
+                </div>
+
+                <div class="col-md-4">
+                    <label for="pag-mes" class="form-label">Mês referente</label>
+                    <input type="text" id="pag-mes" class="form-control" placeholder="11/2025" required />
+                </div>
+
+                <div class="col-md-4">
+                    <label for="pag-valor" class="form-label">Valor</label>
+                    <input type="text" id="pag-valor" class="form-control" placeholder="200.00" required />
+                </div>
+
+                <div class="col-md-4">
+                    <label for="pag-status" class="form-label">Status</label>
+                    <select id="pag-status" class="form-select">
+                        <option value="Pendente">Pendente</option>
+                        <option value="Pago">Pago</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Salvar
+                    </button>
+                </div>
+            </form>
+
+            <p class="text-muted small mt-3 mb-0">
+                Use um ID de aluno existente. O valor é salvo em DECIMAL no banco (ex.: 200.00).
+            </p>
+        </div>
+    </div>
+</main>
+
+<script>
+document.getElementById('form-pagamento').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const payload = {
+        idAluno: parseInt(document.getElementById('pag-id-aluno').value),
+        mesReferente: document.getElementById('pag-mes').value,
+        valor: document.getElementById('pag-valor').value,
+        status: document.getElementById('pag-status').value
+    };
+
+    try {
+        const resp = await fetch('/api/pagamentos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (resp.ok) {
+            alert('Pagamento salvo com sucesso!');
+            this.reset();
+        } else {
+            const txt = await resp.text();
+            alert('Erro ao salvar pagamento: ' + txt);
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Erro de comunicação com o servidor.');
+    }
+});
+</script>
+
+</body>
+</html>
